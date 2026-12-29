@@ -1,5 +1,7 @@
 # Dakia
 
+> **Note:** This is a personal hobby project built for my own personal use. It is shared as-is for learning and reference, with no warranty, SLA, or guarantee of ongoing maintenance or support. Use at your own discretion.
+
 A lightweight, strictly offline, AMOLED `#000000` Android SMS organizer built for India.
 
 Dakia decodes Indian **TRAI TCCCPR 2018 / DLT** sender headers on-device using a bundled offline directory of **23,190 registered alphanumeric and numeric headers**, extracts OTPs and actionable text entities without sending a single byte over the network, and protects against SMS phishing scams.
