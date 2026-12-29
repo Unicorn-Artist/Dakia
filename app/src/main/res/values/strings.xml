@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Dakia</string>
+    <string name="notif_channel_otp">Transactional &amp; OTP (-T)</string>
+    <string name="notif_channel_govt">Government Alerts (-G)</string>
+    <string name="notif_channel_service">Service Updates (-S)</string>
+    <string name="notif_channel_personal">Personal Messages</string>
+    <string name="notif_channel_promo">Promotional (-P)</string>
+    <string name="notif_channel_spam">Spam Warnings</string>
+</resources>

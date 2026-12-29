@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Defense-in-depth (OWASP MASVS-NETWORK-1): even though INTERNET permission is stripped,
+     explicitly disallow cleartext traffic across all domains. -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>
