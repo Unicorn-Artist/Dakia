@@ -49,6 +49,7 @@ import androidx.compose.material.icons.filled.Link
 import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.filled.SimCard
 import androidx.compose.material.icons.filled.Verified
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.AlertDialog
@@ -425,14 +426,69 @@ fun MessageThreadScreen(
         val segInfo = remember(previewDraft) { OtpAndScamEngine.calculateSmsSegments(previewDraft) }
         val activeSim = state.sims.firstOrNull { it.slotIndex == state.selectedSimSlot }
         val simTint = if (state.selectedSimSlot == 1) c.transactional else c.primary
-        Row(
+
+        Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .background(c.surface)
-                .padding(horizontal = 12.dp, vertical = 10.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
+            // Large, thumb-friendly Dual-SIM selector bar (always visible & clear!)
+            if (state.sims.isNotEmpty()) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 12.dp, vertical = 6.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = "Send via",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = c.outline
+                    )
+                    state.sims.forEach { sim ->
+                        val selected = state.selectedSimSlot == sim.slotIndex
+                        val tint = if (sim.slotIndex == 1) c.transactional else c.primary
+                        Row(
+                            modifier = Modifier
+                                .height(36.dp)
+                                .clip(RoundedCornerShape(12.dp))
+                                .background(if (selected) tint.copy(alpha = 0.20f) else c.surfaceContainer)
+                                .border(
+                                    width = if (selected) 1.5.dp else 1.dp,
+                                    color = if (selected) tint else c.outlineVariant,
+                                    shape = RoundedCornerShape(12.dp)
+                                )
+                                .clickable { onSelectSim(sim.slotIndex) }
+                                .padding(horizontal = 14.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Filled.SimCard,
+                                contentDescription = sim.shortLabel,
+                                tint = if (selected) tint else c.onSurfaceVariant,
+                                modifier = Modifier.size(16.dp)
+                            )
+                            Text(
+                                text = sim.shortLabel,
+                                style = MaterialTheme.typography.labelLarge,
+                                color = if (selected) tint else c.onSurfaceVariant,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                    }
+                }
+            }
+
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = 12.dp, end = 12.dp, top = 2.dp, bottom = 10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
             Box {
                 Box(
                     modifier = Modifier
@@ -578,33 +634,23 @@ fun MessageThreadScreen(
                     )
                 }
 
-                // Dual-SIM tap switcher pill + accurate GSM-7 / Unicode segment counter
-                val nextSim = if (state.sims.size > 1) (state.selectedSimSlot + 1) % state.sims.size else 0
-                Row(
-                    modifier = Modifier
-                        .clip(CircleShape)
-                        .background(simTint.copy(alpha = 0.14f))
-                        .clickable { if (state.sims.size > 1) onSelectSim(nextSim) }
-                        .padding(horizontal = 7.dp, vertical = 2.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(4.dp)
-                ) {
-                    Box(modifier = Modifier.size(6.dp).clip(CircleShape).background(simTint))
+                // Clean GSM-7 / Unicode segment counter inside text box (SIM picker now has its own roomy bar above)
+                if (segInfo.segments > 0) {
                     Text(
-                        text = if (segInfo.segments > 0) {
-                            "${segInfo.remaining}/${segInfo.segments}${if (segInfo.isUnicode) "U" else ""}"
-                        } else {
-                            "S${state.selectedSimSlot + 1}"
-                        },
-                        style = MonoSmall.copy(fontSize = 10.sp),
-                        color = simTint
+                        text = "${segInfo.remaining}/${segInfo.segments}${if (segInfo.isUnicode) "U" else ""}",
+                        style = MonoSmall.copy(fontSize = 11.sp),
+                        color = simTint,
+                        modifier = Modifier
+                            .clip(CircleShape)
+                            .background(simTint.copy(alpha = 0.14f))
+                            .padding(horizontal = 8.dp, vertical = 3.dp)
                     )
                 }
             }
 
             Box(
                 modifier = Modifier
-                    .size(40.dp)
+                    .size(44.dp)
                     .clip(CircleShape)
                     .background(if (draft.isNotBlank()) c.primary else c.surfaceContainerHigh)
                     .clickable(enabled = draft.isNotBlank()) {
@@ -619,8 +665,9 @@ fun MessageThreadScreen(
                     imageVector = Icons.AutoMirrored.Filled.Send,
                     contentDescription = "Send",
                     tint = if (draft.isNotBlank()) c.onPrimary else c.outline,
-                    modifier = Modifier.size(18.dp)
+                    modifier = Modifier.size(19.dp)
                 )
+            }
             }
         }
     }
