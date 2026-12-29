@@ -176,6 +176,7 @@ enum class SwipeAction(val label: String) {
     PIN("Pin / Unpin"),
     ARCHIVE("Archive"),
     MARK_READ("Mark Read"),
+    NEW_MESSAGE("New Message"),
     DELETE("Delete"),
     NONE("Disabled")
 }

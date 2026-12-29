@@ -438,6 +438,7 @@ fun InboxScreen(
                             SwipeAction.PIN -> onTogglePin(thread.address)
                             SwipeAction.ARCHIVE -> onToggleArchive(thread.address)
                             SwipeAction.MARK_READ -> onMarkThreadRead(thread.threadId)
+                            SwipeAction.NEW_MESSAGE -> showNewDialog = true
                             SwipeAction.DELETE -> onDeleteThread(thread.threadId)
                             SwipeAction.NONE -> Unit
                         }
