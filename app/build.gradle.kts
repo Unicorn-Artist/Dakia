@@ -1,11 +1,26 @@
 import com.android.build.api.variant.FilterConfiguration
 import com.android.build.gradle.internal.api.BaseVariantOutputImpl
+import java.util.Properties
 
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
     id("org.jetbrains.kotlin.plugin.compose")
 }
+
+val localProps = Properties().apply {
+    val f = rootProject.file("local.properties")
+    if (f.exists()) f.inputStream().use { load(it) }
+}
+val releaseStorePath: String? = localProps.getProperty("dakia.storeFile") ?: System.getenv("DAKIA_STORE_FILE")
+val releaseStorePassword: String? = localProps.getProperty("dakia.storePassword") ?: System.getenv("DAKIA_STORE_PASSWORD")
+val releaseKeyAlias: String? = localProps.getProperty("dakia.keyAlias") ?: System.getenv("DAKIA_KEY_ALIAS")
+val releaseKeyPassword: String? = localProps.getProperty("dakia.keyPassword") ?: System.getenv("DAKIA_KEY_PASSWORD")
+val hasReleaseKeystore = !releaseStorePath.isNullOrBlank() &&
+    file(releaseStorePath).exists() &&
+    !releaseStorePassword.isNullOrBlank() &&
+    !releaseKeyAlias.isNullOrBlank() &&
+    !releaseKeyPassword.isNullOrBlank()
 
 android {
     namespace = "in.dakia.sms"
@@ -40,6 +55,17 @@ android {
             enableV2Signing = true
             enableV3Signing = true
         }
+        if (hasReleaseKeystore) {
+            create("release") {
+                storeFile = file(releaseStorePath!!)
+                storePassword = releaseStorePassword
+                keyAlias = releaseKeyAlias
+                keyPassword = releaseKeyPassword
+                enableV1Signing = true
+                enableV2Signing = true
+                enableV3Signing = true
+            }
+        }
     }
 
     buildTypes {
@@ -51,7 +77,7 @@ android {
             isDebuggable = false
             isMinifyEnabled = true
             isShrinkResources = true
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = if (hasReleaseKeystore) signingConfigs.getByName("release") else signingConfigs.getByName("debug")
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
